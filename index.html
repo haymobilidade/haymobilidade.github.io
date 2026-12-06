@@ -17,6 +17,18 @@ header{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.92);backdrop
 .logo-img{height:34px;width:auto;display:block}.vlogo{position:absolute;left:24px;top:24px;height:46px;width:auto;z-index:2}.flogo{height:44px;width:auto;margin-bottom:6px}.lph{display:inline-block;border:1.5px dashed var(--green);color:var(--green);font-size:12px;letter-spacing:.1em;padding:8px 14px;border-radius:8px}
 .nav a.link{font-size:14px;text-decoration:none;margin-left:24px;color:var(--brown)}
 .nav .links{display:flex;align-items:center}
+.burger{display:none;background:none;border:0;padding:10px;margin-left:14px;cursor:pointer}
+.burger span{display:block;width:22px;height:2.5px;background:var(--ink);border-radius:2px;margin:5px 0;transition:.2s}
+.mmenu{display:none}
+@media(max-width:860px){
+.burger{display:block}
+header.open .mmenu{display:block;position:absolute;top:65px;left:0;right:0;background:#faf8f3;border-bottom:1px solid var(--line);padding:8px 24px 14px;z-index:6}
+.mmenu a{display:block;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px;font-weight:600}
+.mmenu a:first-child{border-top:0}
+header.open .burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+header.open .burger span:nth-child(2){opacity:0}
+header.open .burger span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+}
 .btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:999px;font-size:16px;transition:.2s}
 .btn:hover{background:var(--green-d);transform:translateY(-1px)}
 .btn.sm{padding:9px 18px;font-size:14px;margin-left:24px}
@@ -91,8 +103,9 @@ section{padding:60px 0}
 <body>
 <header><div class="wrap nav">
 <a class="logo" href="#"><img src="logo.png" alt="HAY" class="logo-img"></a>
-<div class="links"><a class="link" href="#como">Como funciona</a><a class="link" href="#areas">Onde atuamos</a><a class="link" href="#manifesto">Manifesto</a><a class="link" href="#faq">FAQ</a><a class="btn sm" href="https://forms.gle/vdA1QtRdtu1jYjSs6">Entrar na lista</a></div>
-</div></header>
+<div class="links"><a class="link" href="#como">Como funciona</a><a class="link" href="#areas">Onde atuamos</a><a class="link" href="#manifesto">Manifesto</a><a class="link" href="#faq">FAQ</a><a class="btn sm" href="https://forms.gle/vdA1QtRdtu1jYjSs6">Entrar na lista</a><button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></div>
+</div><nav class="mmenu" id="mmenu"><a href="#como">Como funciona</a><a href="#areas">Onde atuamos</a><a href="#manifesto">Manifesto</a><a href="#faq">FAQ</a></nav></header>
+<script>var b=document.getElementById('burger'),h=document.querySelector('header');b.addEventListener('click',function(){var o=h.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');b.setAttribute('aria-label',o?'Fechar menu':'Abrir menu')});document.querySelectorAll('.mmenu a').forEach(function(a){a.addEventListener('click',function(){h.classList.remove('open');b.setAttribute('aria-expanded','false')})});</script>
 
 <main>
 <div class="wrap hero">
