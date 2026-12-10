@@ -60,8 +60,9 @@ label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:va
 .addstop{background:none;border:0;color:var(--green);font-weight:700;font-size:15px;cursor:pointer;margin-top:10px;padding:6px 0;font-family:inherit}
 .repeat{display:flex;align-items:center;gap:9px;color:var(--green);font-weight:800;font-size:16px;margin:22px 0 10px}
 .mapmock{margin-top:22px;border-radius:20px;border:1px solid var(--line);overflow:hidden;position:relative;background:#f7f4ec}
-.mapmock svg{display:block;width:100%;height:auto}
-.mapmock .mapnote{position:absolute;right:12px;bottom:10px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;font-size:12px;color:#6d6254;padding:4px 10px}
+#map{display:block;width:100%;height:300px}
+.routeline{margin:10px 2px 0;font-size:13.5px;color:#6d6254}
+.routeline b{color:var(--green)}
 .chips{display:flex;flex-wrap:wrap;gap:9px}
 .chip{border:1.5px solid var(--line);background:#fcfbf7;border-radius:999px;padding:9px 17px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s}
 .chip.on{background:var(--green);border-color:var(--green);color:#fff}
@@ -162,20 +163,8 @@ section{padding:52px 0}
 <div class="tip" id="tip-to">Onde o trajeto termina. A proposta considera o caminho completo, incluindo as paradas.</div>
 <div class="field"><svg class="pin" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z" stroke="#14110d" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#f5c518"/></svg><input id="to" type="text" placeholder="Endereço de destino" autocomplete="off"></div>
 
-<div class="mapmock" aria-hidden="true">
-<svg viewBox="0 0 760 300">
-<rect width="760" height="300" fill="#f7f4ec"/>
-<path d="M40 80 C 180 60, 260 130, 380 110 S 620 70, 740 90" stroke="#e1dac8" stroke-width="13" fill="none" stroke-linecap="round"/>
-<path d="M90 260 C 160 200, 300 230, 420 190 S 640 150, 720 180" stroke="#e1dac8" stroke-width="13" fill="none" stroke-linecap="round"/>
-<path d="M160 300 C 190 220, 150 120, 210 0" stroke="#e1dac8" stroke-width="11" fill="none"/>
-<path d="M520 300 C 540 210, 500 110, 560 0" stroke="#e1dac8" stroke-width="11" fill="none"/>
-<path d="M120 210 C 220 150, 300 190, 360 140 S 520 80, 610 105" stroke="#0b7a4b" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="1 14"/>
-<circle cx="120" cy="210" r="11" fill="#0b7a4b"/><circle cx="120" cy="210" r="4.5" fill="#fff"/>
-<circle cx="360" cy="140" r="9" fill="#fff" stroke="#0b7a4b" stroke-width="4"/>
-<circle cx="610" cy="105" r="11" fill="#14110d"/><circle cx="610" cy="105" r="4.5" fill="#f5c518"/>
-</svg>
-<span class="mapnote">No site final, o trajeto aparece desenhado aqui no mapa</span>
-</div>
+<div class="mapmock"><div id="map"></div></div>
+<p class="routeline" id="routeline">Preencha partida e destino para ver o trajeto desenhado no mapa.</p>
 
 <div class="repeat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M17 2l4 4-4 4" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v-1a4 4 0 0 1 4-4h14" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round"/><path d="M7 22l-4-4 4-4" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13v1a4 4 0 0 1-4 4H3" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round"/></svg>Se repete toda semana, nos dias escolhidos:<button type="button" class="info" data-tip="tip-days" aria-label="Sobre a recorrência">i</button></div>
 <div class="tip" id="tip-days">A HAY trabalha com trajetos recorrentes: o trajeto acontece toda semana, só nos dias que você marcar, sempre com horário combinado.</div>
@@ -343,7 +332,8 @@ document.getElementById('addstop').addEventListener('click',function(){
 if(stopCount>=3)return;stopCount++;
 var row=document.createElement('div');row.className='stoprow';
 row.innerHTML='<div class="field"><svg class="pin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="#0b7a4b" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#0b7a4b"/></svg><input type="text" placeholder="Parada '+stopCount+' (ex.: clube, trabalho, consultório)" autocomplete="off"></div><button type="button" class="rm" aria-label="Remover parada">&times;</button>';
-row.querySelector('.rm').addEventListener('click',function(){row.remove();stopCount--});
+row.querySelector('.rm').addEventListener('click',function(){row.remove();stopCount--;scheduleRoute()});
+row.querySelector('input').addEventListener('change',scheduleRoute);
 stops.appendChild(row);
 });
 document.getElementById('addroute').addEventListener('click',function(){
@@ -430,6 +420,55 @@ document.querySelectorAll('#times-perday input').forEach(function(i){var k=i.get
 }
 if(location.search.indexOf('demo=review')>-1){seed();showReview()}
 if(location.search.indexOf('demo=done')>-1){seed();showConfirm()}
+
+/* ---- Google Maps: mapa + trajeto (Routes API) ---- */
+var map,polyline,mapMarkers=[],routeTimer;
+window._route=null;
+function initMap(){
+map=new google.maps.Map(document.getElementById('map'),{center:{lat:-23.5614,lng:-46.6559},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy'});
+['from','to'].forEach(function(id){var el=document.getElementById(id);if(el){el.addEventListener('change',scheduleRoute);el.addEventListener('blur',scheduleRoute)}});
+if(document.getElementById('from').value&&document.getElementById('to').value)updateRoute();
+}
+function scheduleRoute(){clearTimeout(routeTimer);routeTimer=setTimeout(updateRoute,600)}
+function decodePoly(str){
+var index=0,lat=0,lng=0,coords=[],shift,result,b;
+while(index<str.length){
+result=1;shift=0;do{b=str.charCodeAt(index++)-63-1;result+=b<<shift;shift+=5}while(b>=0x1f);lat+=(result&1)?~(result>>1):(result>>1);
+result=1;shift=0;do{b=str.charCodeAt(index++)-63-1;result+=b<<shift;shift+=5}while(b>=0x1f);lng+=(result&1)?~(result>>1):(result>>1);
+coords.push({lat:lat/1e5,lng:lng/1e5});
+}
+return coords;
+}
+function updateRoute(){
+var from=document.getElementById('from').value.trim(),to=document.getElementById('to').value.trim(),line=document.getElementById('routeline');
+window._route=null;
+if(!from||!to){line.textContent='Preencha partida e destino para ver o trajeto desenhado no mapa.';return}
+var stops=[];document.querySelectorAll('#stops input').forEach(function(i){if(i.value.trim())stops.push(i.value.trim())});
+var body={origin:{address:from},destination:{address:to},travelMode:'DRIVE',regionCode:'BR',languageCode:'pt-BR'};
+if(stops.length)body.intermediates=stops.map(function(s){return{address:s}});
+line.textContent='Calculando o trajeto no mapa...';
+fetch('https://routes.googleapis.com/directions/v2:computeRoutes',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':'AIzaSyC8Vl8jQTu4izTakkOMQ7bCLq04V5qMrCc','X-Goog-FieldMask':'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.startLocation,routes.legs.endLocation'},body:JSON.stringify(body)})
+.then(function(r){return r.json()}).then(function(data){
+if(!data.routes||!data.routes.length){line.textContent='N\u00e3o consegui tra\u00e7ar esse trajeto. Confira os endere\u00e7os.';return}
+var r=data.routes[0];
+drawRoute(r);
+var km=(r.distanceMeters/1000),min=Math.round(parseInt(r.duration)/60);
+window._route={km:km,min:min};
+line.innerHTML='Trajeto no mapa: <b>'+km.toFixed(1).replace('.',',')+' km</b>, cerca de <b>'+min+' min</b> de carro.';
+}).catch(function(){line.textContent='N\u00e3o consegui tra\u00e7ar esse trajeto. Confira os endere\u00e7os.'});
+}
+function drawRoute(r){
+if(polyline)polyline.setMap(null);
+mapMarkers.forEach(function(m){m.setMap(null)});mapMarkers=[];
+var path=decodePoly(r.polyline.encodedPolyline);
+polyline=new google.maps.Polyline({path:path,strokeColor:'#0b7a4b',strokeWeight:5,map:map});
+var pts=[];
+r.legs.forEach(function(l){if(l.startLocation&&l.startLocation.latLng)pts.push(l.startLocation.latLng)});
+var last=r.legs[r.legs.length-1];if(last.endLocation&&last.endLocation.latLng)pts.push(last.endLocation.latLng);
+pts.forEach(function(p,i){var mk=new google.maps.Marker({position:{lat:p.latitude,lng:p.longitude},map:map,label:{text:i===0?'A':(i===pts.length-1?'B':String(i)),color:'#fff',fontSize:'12px',fontWeight:'700'}});mapMarkers.push(mk)});
+var b=new google.maps.LatLngBounds();path.forEach(function(p){b.extend(p)});map.fitBounds(b,40);
+}
 </script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC8Vl8jQTu4izTakkOMQ7bCLq04V5qMrCc&callback=initMap&language=pt-BR&region=BR"></script>
 </body>
 </html>
