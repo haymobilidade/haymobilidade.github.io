@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planeje seus trajetos | HAY</title>
 <meta name="description" content="Planeje os trajetos recorrentes da sua família no mapa e receba uma proposta feita para vocês.">
-<meta name="robots" content="noindex,nofollow">
 <style>
 :root{--bg:#faf8f3;--ink:#14110d;--brown:#3b2f25;--green:#0b7a4b;--green-d:#075c38;--yellow:#f5c518;--line:#e7e1d4;--card:#fff}
 *{box-sizing:border-box;margin:0}
@@ -73,6 +73,8 @@ label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:va
 .divider{height:1px;background:var(--line);margin:30px 0}
 .submit{margin-top:30px;text-align:center}
 .submit .btn{font-size:17px;padding:16px 34px}
+.senderror{display:none;margin:14px 0 0;background:#fdf0ec;border:1px solid #ecc9bd;border-radius:12px;padding:12px 16px;font-size:14.5px;color:#8a4a34}
+.senderror a{color:#8a4a34;font-weight:700}
 /* review */
 .review{display:none;max-width:860px;margin:0 auto}
 .rv-route{border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:14px;background:#fcfbf7}
@@ -229,6 +231,7 @@ section{padding:52px 0}
 <button type="button" class="btn ghost" id="back">Voltar e corrigir</button>
 <button type="button" class="btn" id="finalsend">Enviar</button>
 </div>
+<p class="senderror" id="senderror">Não conseguimos enviar agora. Tente de novo em instantes. Se continuar assim, chame a HAY no WhatsApp: <a href="https://wa.me/5511914093902" target="_blank" rel="noopener">(11) 91409-3902</a>.</p>
 <p class="note">Depois do envio, a conversa continua no WhatsApp da HAY.</p>
 </div>
 </div>
@@ -396,7 +399,24 @@ window.scrollTo(0,0);
 }
 document.getElementById('send').addEventListener('click',showReview);
 document.getElementById('back').addEventListener('click',backToPlanner);
-document.getElementById('finalsend').addEventListener('click',showConfirm);
+document.getElementById('finalsend').addEventListener('click',function(){
+var btn=this;
+if(btn.disabled)return;
+btn.disabled=true;btn.textContent='Enviando...';
+document.getElementById('senderror').style.display='none';
+var r=collect();
+var payload={
+nome:document.getElementById('name').value,
+whatsapp:document.getElementById('phone').value,
+email:document.getElementById('email').value,
+trajeto:{de:r.from,para:r.to,paradas:r.stops,dias:r.days,ida:r.t1,volta:r.t2,quem:r.who,porDia:r.perday},
+mapa:window._route?{km:window._route.km,min:window._route.min}:null,
+pagina:location.href};
+fetch('https://script.google.com/macros/s/AKfycbwTut42kny6a7acp1YktsgQJNj2npl_Pe3wt6_88KGXANDt4CdM6EUjGwQX5M1fgf8U/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+.then(function(res){return res.json()})
+.then(function(j){if(j&&j.ok){showConfirm()}else{throw new Error('not ok')}})
+.catch(function(){btn.disabled=false;btn.textContent='Enviar';document.getElementById('senderror').style.display='block'});
+});
 function seed(){
 document.getElementById('from').value='Rua Pamplona, 800 - Jardins';
 document.getElementById('to').value='Clube Athletico Paulistano - Jardins';
