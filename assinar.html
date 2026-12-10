@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planeje seus trajetos | HAY</title>
+<meta name="description" content="Planeje os trajetos recorrentes da sua família no mapa e receba uma proposta feita para vocês.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#faf8f3;--ink:#14110d;--brown:#3b2f25;--green:#0b7a4b;--green-d:#075c38;--yellow:#f5c518;--line:#e7e1d4;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo-img{height:34px;width:auto;display:block}.flogo{height:44px;width:auto;margin-bottom:6px}
+.nav a.link{font-size:14px;text-decoration:none;margin-left:24px;color:var(--brown)}
+.nav .links{display:flex;align-items:center}
+.btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:999px;font-size:16px;transition:.2s;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.sm{padding:9px 18px;font-size:14px;margin-left:24px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.wa{background:#25d366;color:#fff}
+.btn.wa:hover{background:#1eb856}
+.btn.confirmnum{background:#fff;color:var(--green);border:1.5px solid var(--green);padding:12px 20px;font-size:15px;border-radius:14px;white-space:nowrap}
+.btn.confirmnum:hover{background:var(--green);color:#fff}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:18px}
+h1{font-size:clamp(34px,4.6vw,54px);line-height:1.06;letter-spacing:-.02em;font-weight:800;color:var(--ink)}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+.lead{font-size:19px;color:var(--brown);margin:22px 0 32px;max-width:620px}
+.hero{padding-top:64px;padding-bottom:48px}
+.note{font-size:14px;color:#6d6254;margin-top:18px}
+.hint{font-size:13px;color:#6d6254;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px}
+.num{width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:18px}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{color:var(--brown);font-size:16px}
+section{padding:72px 0}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:640px}
+.sub{color:var(--brown);font-size:18px;margin-top:14px;max-width:560px}
+/* planner */
+.planner{max-width:860px;margin:0 auto}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:26px;padding:34px;box-shadow:0 30px 60px -40px rgba(0,0,0,.25)}
+.ptitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.ptitle h3{font-size:22px}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--brown);margin:18px 0 7px;text-transform:uppercase}
+.field{position:relative}
+.field input,.field select{width:100%;padding:14px 16px 14px 44px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;font-family:inherit;background:#fcfbf7;color:var(--ink);outline:none}
+.field input:focus{border-color:var(--green);background:#fff}
+.field .pin{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px}
+.phonewrap{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.phonewrap .field input{padding-left:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stoprow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.stoprow .field{flex:1}
+.stoprow .rm{flex:none;background:none;border:0;color:#b0563f;font-size:20px;cursor:pointer;padding:6px}
+.addstop{background:none;border:0;color:var(--green);font-weight:700;font-size:15px;cursor:pointer;margin-top:10px;padding:6px 0;font-family:inherit}
+.repeat{display:flex;align-items:center;gap:9px;color:var(--green);font-weight:800;font-size:16px;margin:22px 0 10px}
+.mapmock{margin-top:22px;border-radius:20px;border:1px solid var(--line);overflow:hidden;position:relative;background:#f7f4ec}
+.mapmock svg{display:block;width:100%;height:auto}
+.mapmock .mapnote{position:absolute;right:12px;bottom:10px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:8px;font-size:12px;color:#6d6254;padding:4px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{border:1.5px solid var(--line);background:#fcfbf7;border-radius:999px;padding:9px 17px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.timegrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.timegrid .field input{padding-left:16px}
+.another{width:100%;margin-top:26px;padding:16px;border:1.5px dashed var(--green);border-radius:16px;background:#f3faf5;color:var(--green);font-weight:800;font-size:16px;cursor:pointer;font-family:inherit}
+.another:hover{background:#e8f6ec}
+.divider{height:1px;background:var(--line);margin:30px 0}
+.submit{margin-top:30px;text-align:center}
+.submit .btn{font-size:17px;padding:16px 34px}
+/* review */
+.review{display:none;max-width:860px;margin:0 auto}
+.rv-route{border:1px solid var(--line);border-radius:18px;padding:20px 22px;margin-top:14px;background:#fcfbf7}
+.rv-route h4{font-size:16px;color:var(--green);margin-bottom:8px;letter-spacing:.02em}
+.rv-line{font-size:16px;color:var(--brown);margin-top:4px}
+.rv-line b{color:var(--ink);font-weight:700}
+.rvcontacts{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.rvactions{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+/* confirmation */
+.confirm{display:none;max-width:860px;margin:0 auto;text-align:center;background:#fff;border:1px solid var(--line);border-radius:26px;padding:56px 34px;box-shadow:0 30px 60px -40px rgba(0,0,0,.25)}
+.confirm .check{width:74px;height:74px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 26px}
+.confirm h2{margin:0 auto}
+.confirm p{color:var(--brown);font-size:18px;margin:16px auto 30px;max-width:480px}
+.confirm .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+/* payment */
+.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px;max-width:860px}
+.paycard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.paycard .ico{width:46px;height:46px;border-radius:14px;background:#f3efe4;display:grid;place-items:center;margin-bottom:16px}
+.paycard h3{font-size:19px;margin-bottom:6px}
+.paycard p{color:var(--brown);font-size:15px}
+.lock{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:26px;color:#6d6254;font-size:14px}
+.daytime{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fcfbf7}
+.daytime .dow{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:8px}
+.daytime .dtimes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.daytime .dtimes span{font-size:12px;color:#6d6254;font-weight:600}
+.daytime .dtimes .field input{padding-left:14px}
+/* info tips */
+.info{width:19px;height:19px;border-radius:50%;border:1.5px solid #c9c0aa;background:none;color:#8a7f68;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;padding:0;display:inline-grid;place-items:center;vertical-align:2px;margin-left:7px;flex:none}
+.info:hover{border-color:var(--green);color:var(--green)}
+.tip{display:none;background:#f3faf5;border:1px solid #cfe0d2;border-radius:12px;padding:11px 14px;font-size:13.5px;color:#3d5240;line-height:1.5;margin:0 0 10px}
+.tip.show{display:block}
+/* minors notice */
+.minorwarn{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#fdf6dd;border:1px solid #eedd9a;border-radius:14px;padding:14px 16px;font-size:14.5px;color:#7a6420;line-height:1.45}
+.minorwarn svg{flex:none;margin-top:2px}
+.minorwarn[hidden]{display:none}
+/* faq */
+.faqwrap{max-width:760px;margin-top:10px}
+details{border-bottom:1px solid #d8d1bf;padding:20px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:14px}
+summary::after{content:"+";color:var(--green);font-size:24px;line-height:1;flex:none}
+details[open] summary::after{content:"−"}
+details p{margin:10px 0 0;color:var(--brown)}
+details a{color:var(--green);font-weight:600}
+footer{border-top:1px solid var(--line);padding:32px 0 44px;font-size:14px;color:#6d6254}
+footer .ft{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+@media(max-width:860px){
+.steps{grid-template-columns:1fr}
+.row2,.timegrid,.paygrid,.phonewrap{grid-template-columns:1fr}
+.phonewrap .btn.confirmnum{justify-self:start}
+.nav .link{display:none}
+section{padding:52px 0}
+.pcard{padding:24px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="index.html"><img src="logo.png" alt="HAY" class="logo-img"></a>
+<div class="links"><a class="link" href="index.html#como">Como funciona</a><a class="link" href="index.html#areas">Onde atuamos</a><a class="link" href="index.html#manifesto">Manifesto</a><a class="link" href="index.html#faq">FAQ</a><a class="btn sm" href="https://forms.gle/vdA1QtRdtu1jYjSs6">Entrar na lista</a></div>
+</div></header>
+
+<main>
+<div class="wrap hero">
+<span class="eyebrow">Assinatura HAY</span>
+<h1>Planeje os trajetos da sua família <em>em poucos minutos.</em></h1>
+<p class="lead">Origem, paradas, destino, dias e horários. Você desenha a rotina no mapa e a gente devolve uma proposta feita para a sua família. Seu cadastro é protegido pelo seu número de celular: a gente confirma pelo seu WhatsApp.</p>
+<div class="steps">
+<div class="card"><div class="num">1</div><h3>Monte os trajetos</h3><p>Trajetos curtos e recorrentes, com dias da semana e horário combinado, direto no mapa.</p></div>
+<div class="card"><div class="num">2</div><h3>Receba a proposta de assinatura</h3><p>A proposta da sua assinatura mensal chega pelo WhatsApp que você cadastrou. Sem surpresas na hora de pagar.</p></div>
+<div class="card"><div class="num">3</div><h3>Pague e comece a usar</h3><p>Aceitamos Pix e cartão de crédito. Depois que você aprova a proposta, o link de pagamento é gerado e enviado pelo WhatsApp e por e-mail.</p></div>
+</div>
+</div>
+
+<section style="padding-top:0"><div class="wrap">
+<form class="planner" id="planner" onsubmit="return false">
+<div class="pcard" id="route-1">
+<div class="ptitle"><h3>Trajeto 1</h3></div>
+
+<label for="from">De onde? <button type="button" class="info" data-tip="tip-from" aria-label="Sobre o endereço de partida">i</button></label>
+<div class="tip" id="tip-from">O endereço onde o trajeto começa: sua casa, o trabalho ou outro ponto fixo da rotina.</div>
+<div class="field"><svg class="pin" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z" stroke="#0b7a4b" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#0b7a4b"/></svg><input id="from" type="text" placeholder="Endereço de partida" autocomplete="off"></div>
+
+<div id="stops"></div>
+<div style="display:flex;align-items:center;gap:10px"><button type="button" class="addstop" id="addstop">+ Adicionar parada no caminho</button><button type="button" class="info" data-tip="tip-stops" aria-label="Sobre as paradas" style="margin-left:0">i</button></div>
+<div class="tip" id="tip-stops" style="margin-top:8px">Paradas opcionais no caminho, como clube, escola ou consultório. Dá para adicionar até 3 em cada trajeto.</div>
+
+<label for="to">Para onde? <button type="button" class="info" data-tip="tip-to" aria-label="Sobre o destino">i</button></label>
+<div class="tip" id="tip-to">Onde o trajeto termina. A proposta considera o caminho completo, incluindo as paradas.</div>
+<div class="field"><svg class="pin" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11z" stroke="#14110d" stroke-width="2"/><circle cx="12" cy="10" r="2.6" fill="#f5c518"/></svg><input id="to" type="text" placeholder="Endereço de destino" autocomplete="off"></div>
+
+<div class="mapmock" aria-hidden="true">
+<svg viewBox="0 0 760 300">
+<rect width="760" height="300" fill="#f7f4ec"/>
+<path d="M40 80 C 180 60, 260 130, 380 110 S 620 70, 740 90" stroke="#e1dac8" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M90 260 C 160 200, 300 230, 420 190 S 640 150, 720 180" stroke="#e1dac8" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M160 300 C 190 220, 150 120, 210 0" stroke="#e1dac8" stroke-width="11" fill="none"/>
+<path d="M520 300 C 540 210, 500 110, 560 0" stroke="#e1dac8" stroke-width="11" fill="none"/>
+<path d="M120 210 C 220 150, 300 190, 360 140 S 520 80, 610 105" stroke="#0b7a4b" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="1 14"/>
+<circle cx="120" cy="210" r="11" fill="#0b7a4b"/><circle cx="120" cy="210" r="4.5" fill="#fff"/>
+<circle cx="360" cy="140" r="9" fill="#fff" stroke="#0b7a4b" stroke-width="4"/>
+<circle cx="610" cy="105" r="11" fill="#14110d"/><circle cx="610" cy="105" r="4.5" fill="#f5c518"/>
+</svg>
+<span class="mapnote">No site final, o trajeto aparece desenhado aqui no mapa</span>
+</div>
+
+<div class="repeat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M17 2l4 4-4 4" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v-1a4 4 0 0 1 4-4h14" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round"/><path d="M7 22l-4-4 4-4" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13v1a4 4 0 0 1-4 4H3" stroke="#0b7a4b" stroke-width="2.2" stroke-linecap="round"/></svg>Se repete toda semana, nos dias escolhidos:<button type="button" class="info" data-tip="tip-days" aria-label="Sobre a recorrência">i</button></div>
+<div class="tip" id="tip-days">A HAY trabalha com trajetos recorrentes: o trajeto acontece toda semana, só nos dias que você marcar, sempre com horário combinado.</div>
+<div class="chips" id="days">
+<button type="button" class="chip on">Seg</button><button type="button" class="chip on">Ter</button><button type="button" class="chip on">Qua</button><button type="button" class="chip on">Qui</button><button type="button" class="chip on">Sex</button><button type="button" class="chip">Sáb</button><button type="button" class="chip">Dom</button>
+</div>
+
+<label>Horários <button type="button" class="info" data-tip="tip-sched" aria-label="Sobre os horários">i</button></label>
+<div class="tip" id="tip-sched">Se o horário muda conforme o dia, escolha &ldquo;Horário por dia&rdquo; e defina a ida (e a volta, se houver) de cada dia marcado.</div>
+<div class="chips" id="schedmode" style="margin:0 0 4px">
+<button type="button" class="chip on" data-mode="same">Mesmo horário todos os dias</button><button type="button" class="chip" data-mode="perday">Horário por dia</button>
+</div>
+<div id="times-same">
+<div class="timegrid">
+<div><label for="t1">Horário de ida <button type="button" class="info" data-tip="tip-t1" aria-label="Sobre o horário de ida">i</button></label><div class="tip" id="tip-t1">O horário em que o trajeto começa, nos dias escolhidos.</div><div class="field"><input id="t1" class="timeinput" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" value="07:30" style="padding-left:16px"></div></div>
+<div><label for="t2">Horário de volta (opcional) <button type="button" class="info" data-tip="tip-t2" aria-label="Sobre o horário de volta">i</button></label><div class="tip" id="tip-t2">Opcional. Marque se a volta usa o mesmo caminho, no horário combinado.</div><div class="field"><input id="t2" class="timeinput" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" style="padding-left:16px"></div></div>
+</div>
+</div>
+<div id="times-perday" style="display:none"></div>
+<p class="hint" id="perday-empty" style="display:none">Marque os dias da semana acima para definir o horário de cada um.</p>
+
+<label>Quem viaja neste trajeto? <button type="button" class="info" data-tip="tip-who" aria-label="Sobre os passageiros">i</button></label>
+<div class="tip" id="tip-who">Marque todos os passageiros do trajeto. Crianças menores de 12 anos viajam acompanhadas de um responsável; a partir dos 12, podem viajar desacompanhadas com termo de responsabilidade.</div>
+<div class="chips" id="who">
+<button type="button" class="chip on">Eu</button><button type="button" class="chip">Criança</button><button type="button" class="chip">Adolescente</button><button type="button" class="chip">Sênior</button><button type="button" class="chip">Outro adulto</button>
+</div>
+<div class="minorwarn" id="minorwarn" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3l10 18H2L12 3z" stroke="#b08d1e" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="#b08d1e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.2" fill="#b08d1e"/></svg><span>Crianças menores de 12 anos viajam sempre acompanhadas de um responsável. A partir dos 12 anos, podem viajar desacompanhadas, com um termo de responsabilidade assinado pelos pais ou responsáveis. A HAY envia o termo para assinatura pelo WhatsApp.</span></div>
+
+<button type="button" class="another" id="addroute">+ Adicionar outro trajeto</button>
+
+<div class="divider"></div>
+
+<div class="ptitle"><h3>Seus contatos</h3></div>
+<div class="row2">
+<div><label for="name">Nome completo</label><div class="field"><input id="name" type="text" placeholder="Seu nome" style="padding-left:16px"></div></div>
+<div><label for="phone">WhatsApp com DDD</label>
+<div class="phonewrap">
+<div class="field"><input id="phone" type="tel" placeholder="(11) 9 9999-9999"></div>
+<a class="btn confirmnum" href="https://wa.me/5511914093902?text=Acabei+de+me+cadastrar+no+site+da+HAY+e+quero+confirmar+meu+n%C3%BAmero." target="_blank" rel="noopener">Confirmar número</a>
+</div>
+<p class="hint">Toque em Confirmar número: o WhatsApp abre com uma mensagem pronta e a HAY responde por lá com as boas-vindas.</p>
+</div>
+</div>
+<label for="email">E-mail</label>
+<div class="field"><input id="email" type="email" placeholder="voce@email.com" style="padding-left:16px"></div>
+<p class="note">Usamos seus contatos apenas para enviar a proposta e conversar sobre os seus trajetos.</p>
+
+<div class="submit">
+<button type="button" class="btn" id="send">Revisar meus trajetos</button>
+<p class="note">Você confere o resumo de tudo antes de enviar.</p>
+</div>
+</div>
+</form>
+
+<div class="review" id="review">
+<div class="pcard">
+<div class="ptitle"><h3>Revise seus trajetos</h3></div>
+<p class="hint" style="margin:0 0 6px">Confira se está tudo certo. Se precisar corrigir algo, é só voltar.</p>
+<div id="rvbody"></div>
+<div class="rvcontacts" id="rvcontacts"></div>
+<div class="rvactions">
+<button type="button" class="btn ghost" id="back">Voltar e corrigir</button>
+<button type="button" class="btn" id="finalsend">Enviar</button>
+</div>
+<p class="note">Depois do envio, a conversa continua no WhatsApp da HAY.</p>
+</div>
+</div>
+
+<div class="confirm" id="confirm">
+<div class="check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<h2>Seus trajetos foram recebidos.</h2>
+<p>Agora um último passo: toque no botão abaixo para abrir a conversa com a HAY no seu WhatsApp e confirmar o número. É esse toque que dá andamento à sua proposta, que chega por lá mesmo.</p>
+<div class="cta">
+<a class="btn wa" href="https://wa.me/5511914093902?text=Ol%C3%A1%21+Acabei+de+montar+os+trajetos+da+minha+fam%C3%ADlia+no+site+da+HAY+e+quero+receber+a+proposta.">Abrir conversa no WhatsApp</a>
+<a class="btn ghost" href="index.html">Voltar para o início</a>
+</div>
+<p class="note" style="margin-top:26px">Dúvidas e alterações de trajeto são sempre pelo WhatsApp.</p>
+</div>
+</div></section>
+
+<section class="alt" style="background:#f1ede2"><div class="wrap">
+<span class="eyebrow">Pagamento</span>
+<h2>Você só paga depois de aprovar a proposta.</h2>
+<p class="sub">Os trechos são pagos por assinatura mensal. Não tem erro.</p>
+<div class="paygrid">
+<div class="paycard"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="#0b7a4b" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="#0b7a4b" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#0b7a4b" opacity=".25"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#0b7a4b" opacity=".25"/></svg></div><h3>Pix</h3><p>Todo mês você paga a mensalidade por Pix, no link que chega com a cobrança.</p></div>
+<div class="paycard"><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="#0b7a4b" stroke-width="2"/><path d="M2 10h20" stroke="#0b7a4b" stroke-width="2"/></svg></div><h3>Cartão de crédito</h3><p>Cobrança mensal recorrente, para quem prefere concentrar tudo na fatura.</p></div>
+</div>
+<div class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#6d6254" stroke-width="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="#6d6254" stroke-width="2"/></svg>Pagamento processado em ambiente seguro. A HAY não vê nem guarda os dados do seu cartão.</div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+<span class="eyebrow">Dúvidas</span>
+<h2>O que as famílias perguntam antes de planejar:</h2>
+<div class="faqwrap">
+<details open><summary>Como eu monto meus trajetos?</summary><p>Você informa o endereço de partida, as paradas no caminho (se houver) e o destino de cada trajeto, e marca os dias da semana e os horários. Antes de enviar, você revisa um resumo de tudo e pode voltar para corrigir.</p></details>
+<details><summary>Posso montar mais de um trajeto?</summary><p>Pode. Toque em &ldquo;+ Adicionar outro trajeto&rdquo; e monte um por vez, cada um com seus dias, horários e passageiros.</p></details>
+<details><summary>O trajeto se repete toda semana?</summary><p>Sim. A HAY trabalha com trajetos curtos e recorrentes: cada trajeto montado se repete toda semana, nos dias escolhidos, com horário combinado. Se a rotina mudar, você pede a alteração pelo WhatsApp.</p></details>
+<details><summary>E se eu me atrasar para o embarque?</summary><p>Se ninguém avisar, o motorista espera 5 minutos no ponto combinado. Se você avisar pela conversa no WhatsApp que vai atrasar, a espera é de até 10 minutos. Passado esse tempo, o trajeto conta como realizado.</p></details>
+<details><summary>Meu filho pode viajar sozinho com o motorista?</summary><p>Crianças menores de 12 anos viajam sempre acompanhadas de um responsável. A partir dos 12 anos, podem viajar desacompanhadas, com um termo de responsabilidade assinado pelos pais ou responsáveis. O termo é enviado pela HAY na conversa do WhatsApp.</p></details>
+<details><summary>Posso mandar uma babá ou acompanhante com meu filho?</summary><p>Pode, desde que a pessoa esteja cadastrada. O responsável envia o nome e uma foto do acompanhante pela conversa no WhatsApp, e o motorista confere no embarque. Só viaja quem está cadastrado.</p></details>
+<details><summary>Quanto tempo leva para receber a proposta?</summary><p>A proposta é preparada para a sua família e chega pelo WhatsApp, na conversa com a HAY. Para ela andar, falta só um passo seu: depois de enviar, toque em &ldquo;Abrir conversa no WhatsApp&rdquo; e confirme o número. Geralmente a proposta segue em menos de 24 horas.</p></details>
+<details><summary>Enviei e ainda não recebi a proposta. O que aconteceu?</summary><p>Na maioria das vezes, falta só a confirmação do número: a proposta só anda depois que você toca no botão e abre a conversa com a HAY no seu WhatsApp. Toque em &ldquo;Abrir conversa no WhatsApp&rdquo;, envie a mensagem pronta e pronto: o canal fica aberto e a proposta segue por lá.</p></details>
+<details><summary>Como peço alterações depois?</summary><p>Pelo WhatsApp da HAY, na mesma conversa. Mudou um horário, um dia ou um endereço: é só mandar mensagem.</p></details>
+<details><summary>Como funciona o cancelamento?</summary><p>Com 24 horas de antecedência, você cancela um trajeto sem custo pela conversa no WhatsApp, e ele vira crédito para repor em outro dia ou horário, valendo até o fim do mês seguinte, sujeito a encaixe na agenda. Todo domingo você recebe o resumo dos trechos da semana para ajustar ou cancelar em tempo. Fora do prazo de 24 horas, o cancelamento é cobrado como trajeto realizado. A assinatura cancela quando você quiser, sem multa: vale até o fim do mês já pago e deixa de renovar. Leia a <a href="cancelamento.html">política de cancelamento completa</a>.</p></details>
+</div>
+</div></section>
+</main>
+
+<footer><div class="wrap ft"><img src="logo.png" alt="HAY" class="flogo"><p>A HAY nasce da experiência de um ex-CMO da Disney Brasil e ex-executivo do mercado de out of home.</p><p><a href="cancelamento.html" style="color:#6d6254">Política de cancelamento</a></p><p>© 2026 HAY Mobilidade · São Paulo, SP · @hay.motoristas • haymobilidade.com</p></div></footer>
+
+<script>
+document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){c.classList.toggle('on')})});
+function updateMinorWarn(){
+var on=Array.prototype.some.call(document.querySelectorAll('#who .chip.on'),function(c){return c.textContent=='Criança'||c.textContent=='Adolescente'});
+document.getElementById('minorwarn').hidden=!on;
+}
+document.querySelectorAll('#who .chip').forEach(function(c){c.addEventListener('click',updateMinorWarn)});
+document.querySelectorAll('.info').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.getAttribute('data-tip')).classList.toggle('show')})});
+function maskTime(inp){
+inp.addEventListener('input',function(){
+var d=inp.value.replace(/\D/g,'').slice(0,4);
+inp.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;
+});
+inp.addEventListener('blur',function(){
+var m=inp.value.match(/^(\d{2}):(\d{2})$/);
+if(!m){if(inp.value)inp.value='';return}
+if(+m[1]>23||+m[2]>59)inp.value='';
+});
+}
+document.querySelectorAll('.timeinput').forEach(maskTime);
+var DOW=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+var DOWFULL={Seg:'Segunda-feira',Ter:'Terça-feira',Qua:'Quarta-feira',Qui:'Quinta-feira',Sex:'Sexta-feira','Sáb':'Sábado',Dom:'Domingo'};
+function chosenDays(){var out=[];document.querySelectorAll('#days .chip').forEach(function(c){if(c.classList.contains('on'))out.push(c.textContent)});return DOW.filter(function(d){return out.indexOf(d)>-1})}
+function schedModeIsPerDay(){return document.querySelector('#schedmode .chip[data-mode="perday"]').classList.contains('on')}
+function buildPerDay(){
+var box=document.getElementById('times-perday');
+var old={};box.querySelectorAll('input').forEach(function(i){old[i.getAttribute('data-day')+'-'+i.getAttribute('data-kind')]=i.value});
+var days=chosenDays();box.innerHTML='';
+document.getElementById('perday-empty').style.display=days.length?'none':'block';
+var baseIda=document.getElementById('t1').value,baseVolta=document.getElementById('t2').value;
+days.forEach(function(d){
+var row=document.createElement('div');row.className='daytime';
+row.innerHTML='<div class="dow">'+DOWFULL[d]+'</div><div class="dtimes"><div><span>Ida</span><div class="field"><input class="timeinput" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" data-day="'+d+'" data-kind="ida"></div></div><div><span>Volta (opcional)</span><div class="field"><input class="timeinput" type="text" inputmode="numeric" maxlength="5" placeholder="hh:mm" data-day="'+d+'" data-kind="volta"></div></div></div>';
+box.appendChild(row);
+var ii=row.querySelector('input[data-kind="ida"]'),iv=row.querySelector('input[data-kind="volta"]');
+ii.value=(old[d+'-ida']!==undefined)?old[d+'-ida']:(baseIda||'');
+iv.value=(old[d+'-volta']!==undefined)?old[d+'-volta']:(baseVolta||'');
+maskTime(ii);maskTime(iv);
+});
+}
+function applySchedMode(){
+var per=schedModeIsPerDay();
+document.getElementById('times-same').style.display=per?'none':'block';
+document.getElementById('times-perday').style.display=per?'block':'none';
+if(per)buildPerDay();
+}
+document.querySelectorAll('#schedmode .chip').forEach(function(c){c.addEventListener('click',function(){
+document.querySelectorAll('#schedmode .chip').forEach(function(o){o.classList.toggle('on',o===c)});
+applySchedMode();
+})});
+document.querySelectorAll('#days .chip').forEach(function(c){c.addEventListener('click',function(){if(schedModeIsPerDay())buildPerDay()})});
+var stops=document.getElementById('stops'),stopCount=0;
+document.getElementById('addstop').addEventListener('click',function(){
+if(stopCount>=3)return;stopCount++;
+var row=document.createElement('div');row.className='stoprow';
+row.innerHTML='<div class="field"><svg class="pin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" stroke="#0b7a4b" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#0b7a4b"/></svg><input type="text" placeholder="Parada '+stopCount+' (ex.: clube, trabalho, consultório)" autocomplete="off"></div><button type="button" class="rm" aria-label="Remover parada">&times;</button>';
+row.querySelector('.rm').addEventListener('click',function(){row.remove();stopCount--});
+stops.appendChild(row);
+});
+document.getElementById('addroute').addEventListener('click',function(){
+alert('Na versão final, um novo bloco de trajeto aparece aqui (Trajeto 2, Trajeto 3...), cada um com seus dias e horários.');
+});
+function sel(id){return Array.prototype.map.call(document.querySelectorAll('#'+id+' .chip.on'),function(c){return c.textContent}).join(', ')}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function routeHTML(n,r){
+var h='<div class="rv-route"><h4>Trajeto '+n+'</h4>';
+h+='<p class="rv-line"><b>'+esc(r.from)+' &rarr; '+esc(r.to)+'</b></p>';
+if(r.stops)h+='<p class="rv-line">Parada no caminho: '+esc(r.stops)+'</p>';
+if(r.perday&&r.perday.length){
+h+='<p class="rv-line">'+esc(r.days)+'</p>';
+h+='<p class="rv-line">Horário por dia: '+r.perday.map(function(e){return e.day+' '+esc(e.ida||'\u2014')+(e.volta?' \u00b7 volta '+esc(e.volta):'')}).join(' \u2013 ')+'</p>';
+}else{
+h+='<p class="rv-line">'+esc(r.days)+' &middot; ida '+esc(r.t1)+(r.t2?' &middot; volta '+esc(r.t2):'')+'</p>';
+}
+h+='<p class="rv-line">Quem viaja: '+esc(r.who)+'</p></div>';
+return h;
+}
+function perDayData(){
+var out=[];
+document.querySelectorAll('#times-perday input').forEach(function(i){
+var d=i.getAttribute('data-day'),k=i.getAttribute('data-kind');if(!i.value)return;
+var e=null;for(var n=0;n<out.length;n++)if(out[n].day===d)e=out[n];
+if(!e){e={day:d,ida:'',volta:''};out.push(e)}
+e[k]=i.value;
+});
+return out;
+}
+function collect(){
+var stopInputs=document.querySelectorAll('#stops input');
+var stopsList=Array.prototype.map.call(stopInputs,function(i){return i.value}).filter(Boolean).join('; ');
+return {from:document.getElementById('from').value||'(endereço de partida)',
+to:document.getElementById('to').value||'(endereço de destino)',
+stops:stopsList,days:sel('days')||'(dias não escolhidos)',
+t1:document.getElementById('t1').value||'',t2:document.getElementById('t2').value||'',
+who:sel('who')||'(não informado)',
+perday:schedModeIsPerDay()?perDayData():null};
+}
+function showReview(){
+var r=collect();
+document.getElementById('rvbody').innerHTML=routeHTML(1,r)+(window._demoRoute2?routeHTML(2,window._demoRoute2):'');
+var n=document.getElementById('name').value||'(seu nome)',p=document.getElementById('phone').value||'(seu WhatsApp)',e=document.getElementById('email').value||'(seu e-mail)';
+document.getElementById('rvcontacts').innerHTML='<p class="rv-line"><b>'+esc(n)+'</b> &middot; '+esc(p)+' &middot; '+esc(e)+'</p>';
+document.getElementById('planner').style.display='none';
+document.getElementById('review').style.display='block';
+window.scrollTo(0,0);
+}
+function backToPlanner(){
+document.getElementById('review').style.display='none';
+document.getElementById('planner').style.display='block';
+window.scrollTo(0,0);
+}
+function showConfirm(){
+document.getElementById('planner').style.display='none';
+document.getElementById('review').style.display='none';
+document.getElementById('confirm').style.display='block';
+window.scrollTo(0,0);
+}
+document.getElementById('send').addEventListener('click',showReview);
+document.getElementById('back').addEventListener('click',backToPlanner);
+document.getElementById('finalsend').addEventListener('click',showConfirm);
+function seed(){
+document.getElementById('from').value='Rua Pamplona, 800 - Jardins';
+document.getElementById('to').value='Clube Athletico Paulistano - Jardins';
+document.getElementById('t1').value='18:00';document.getElementById('t2').value='19:30';
+document.querySelectorAll('#days .chip').forEach(function(c){c.classList.toggle('on',c.textContent=='Seg'||c.textContent=='Qua'||c.textContent=='Sex')});
+document.querySelectorAll('#who .chip').forEach(function(c){c.classList.toggle('on',c.textContent=='Criança')});
+updateMinorWarn();
+document.getElementById('name').value='Maria da Silva';
+document.getElementById('phone').value='(11) 9 8888-7777';
+document.getElementById('email').value='maria@email.com';
+window._demoRoute2={from:'Rua Pamplona, 800 - Jardins',to:'Av. Brig. Faria Lima, 4.200 - Itaim Bibi',stops:'',days:'Seg, Ter, Qua, Qui, Sex',t1:'08:10',t2:'18:30',who:'Eu'};
+}
+if(location.search.indexOf('demo=planner')>-1){seed()}
+var tipMatch=location.search.match(/tip=([a-z0-9-]+)/);
+if(tipMatch){var te=document.getElementById('tip-'+tipMatch[1]);if(te)te.classList.add('show')}
+if(location.search.indexOf('faqopen=all')>-1){document.querySelectorAll('#faq details').forEach(function(d){d.open=true})}
+if(location.search.indexOf('sched=perday')>-1){
+document.querySelector('#schedmode .chip[data-mode="perday"]').click();
+var map={'Seg-ida':'07:00','Seg-volta':'12:30','Qua-ida':'07:00','Qua-volta':'12:30','Sex-ida':'08:00','Sex-volta':''};
+document.querySelectorAll('#times-perday input').forEach(function(i){var k=i.getAttribute('data-day')+'-'+i.getAttribute('data-kind');if(map[k]!==undefined)i.value=map[k]});
+}
+if(location.search.indexOf('demo=review')>-1){seed();showReview()}
+if(location.search.indexOf('demo=done')>-1){seed();showConfirm()}
+</script>
+</body>
+</html>
