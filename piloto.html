@@ -709,6 +709,10 @@ var AREA_HAY=['Jardim Paulista','Jardim América','Jardins','Jardim Paulistano',
 var AREA_ROTULO='Jardins, Itaim Bibi, Pinheiros, Vila Nova Conceição, Vila Olímpia, Moema e Faria Lima';
 function normHood(h){return (h||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 var AREA_NORM=AREA_HAY.map(normHood);
+var PILOTO_EXCECAO_SEL='2f8M42h7ZvxsjaG0nN7MLg';
+// Exceção pontual (Eduardo, 14/12 ~15h20): embarque da P03 na Rua Santo Eufredo, Jardim Guedala,
+// válida SOMENTE no link/código da P03 (selector na URL). Não é expansão de área nem muda o mapa público.
+function areaException(hood,job){var sel='';try{sel=new URLSearchParams(location.search).get('i')||''}catch(e){}if(sel!==PILOTO_EXCECAO_SEL)return false;var a=job&&job.address?job.address:'';return normHood(hood)==='jardim guedala'&&normHood(a).indexOf('santo eufredo')>-1}
 var COVERED_PICKUP_POINTS={'ChIJH3frsc5ZzpQRoU10aab2BOk':'MASP','ChIJG-7lSihazpQRFoU-71AYxkQ':'ESPM Álvaro Alvim','ChIJVdJHAIlZzpQRKgbf_Xi-iak':'ESPM Tech','ChIJ-XJDrjJYzpQR6pq8RKGz4iI':'Colégio São Luís'};
 var hoodCache={};
 function hoodFromComps(comps){
@@ -763,7 +767,7 @@ if(!addressChanged(job)&&job.slot)job.rc[job.slot]=hood?(coveredPoint&&job.gate?
 if(!addressChanged(job))job.inp.setAttribute('data-hood',String(hood));
 if(job.gate!==false){
 if(hood===null||!hood)bad.push({job:job,kind:'unconfirmed'});
-else if(!coveredPoint&&AREA_NORM.indexOf(normHood(hood))===-1)bad.push({job:job,kind:'outside',hood:hood});
+else if(!coveredPoint&&AREA_NORM.indexOf(normHood(hood))===-1&&!areaException(hood,job))bad.push({job:job,kind:'outside',hood:hood});
 }
 if(done===jobs.length){
 btn.disabled=false;btn.textContent=label;
