@@ -132,7 +132,7 @@ label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;color:va
 .divider{height:1px;background:var(--line);margin:30px 0}
 .submit{margin-top:30px;text-align:center}
 .submit .btn{font-size:17px;padding:16px 34px}
-.btn.needterms{opacity:.6}.termserr{display:none;width:100%;margin:6px 0 10px;color:#b3261e;font-weight:700;font-size:14.5px}#termslabel.invalid{border:2px solid #b3261e;border-radius:10px;padding:10px 12px;background:#fdf0ec}.senderror{display:none;margin:14px 0 0;background:#fdf0ec;border:1px solid #ecc9bd;border-radius:12px;padding:12px 16px;font-size:14.5px;color:#8a4a34}
+body.confirmed .hero,body.confirmed aside.betanotice,body.confirmed #adultcheck-wrap,body.confirmed #faq{display:none!important}.ctanext{margin:14px auto 22px;max-width:520px;font-size:18px;line-height:1.45}.btn.needterms{opacity:.6}.termserr{display:none;width:100%;margin:6px 0 10px;color:#b3261e;font-weight:700;font-size:14.5px}#termslabel.invalid{border:2px solid #b3261e;border-radius:10px;padding:10px 12px;background:#fdf0ec}.senderror{display:none;margin:14px 0 0;background:#fdf0ec;border:1px solid #ecc9bd;border-radius:12px;padding:12px 16px;font-size:14.5px;color:#8a4a34}
 .senderror a{color:#8a4a34;font-weight:700}
 /* review */
 .review{display:none;max-width:860px;margin:0 auto}
@@ -342,13 +342,11 @@ section{padding:52px 0}
 <div class="confirm" id="confirm">
 <div class="check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <h2>Seu plano foi enviado com sucesso.</h2>
-<p class="ctalead">Referência do seu plano: <b id="confirm-ref"></b>. Guarde esse número. A HAY analisa seu plano e responde pelo seu WhatsApp. Enviar não confirma reserva, viagem nem cobrança.</p>
+<p class="ctalead">Referência: <b id="confirm-ref"></b>. Guarde o número.</p><p class="ctanext"><b>Último passo (obrigatório):</b> toque no botão verde para abrir o WhatsApp da HAY e agendar seus trajetos.</p>
 <div class="cta">
 <a class="btn wa" href="https://wa.me/5511914093902?text=Ol%C3%A1%21+Acabei+de+enviar+meu+plano+do+teste+operacional+no+site+da+HAY." target="_blank" rel="noopener">Abrir conversa no WhatsApp</a>
-<button type="button" class="btn ghost" onclick="location.reload()">Voltar para o início</button>
 </div>
 <p class="note" id="planlink" style="display:none;margin-top:18px"></p>
-<p class="note" style="margin-top:26px">Dúvidas e alterações de trajeto são sempre pelo WhatsApp.</p>
 </div>
 
 <div class="revoverlay" id="revpopup">
@@ -808,6 +806,7 @@ function showConfirm(j){
 document.getElementById('planner').style.display='none';
 document.getElementById('review').style.display='none';
 document.getElementById('confirm').style.display='block';
+document.body.classList.add('confirmed');window.scrollTo(0,0);
 var link=document.getElementById('planlink');
 if(window._planoToken&&j&&j.rev){
 document.querySelector('#confirm h2').textContent='Seu pedido de revisão foi enviado com sucesso.';
